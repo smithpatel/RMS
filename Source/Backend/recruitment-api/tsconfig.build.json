@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    // Kept inside dist so that deleting dist also discards the incremental
+    // state. With the default location, `rm -rf dist` left tsc believing the
+    // output was still current and it emitted nothing at all.
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test", "scripts", "prisma/seed", "**/*.spec.ts"]
+}

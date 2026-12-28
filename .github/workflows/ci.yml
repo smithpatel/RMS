@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace @rms/shared
+      - run: npm run typecheck --workspace @rms/api
+      - run: npm run build --workspace @rms/api
+      - run: npm run build --workspace @rms/web
+      - run: npm run test:unit --workspace @rms/api -- --runInBand
+
+  security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_postgres
+          POSTGRES_DB: postgres
+          RMS_OWNER_PASSWORD: local_owner_password
+          RMS_APP_PASSWORD: local_app_password
+          RMS_PLATFORM_PASSWORD: local_platform_password
+          RMS_MIGRATOR_PASSWORD: local_migrator_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: npm ci
+      - run: npm run db:release -- --runner psql --data
+        env:
+          MIGRATION_DATABASE_URL: postgresql://rms_migrator:local_migrator_password@localhost:5432/rms?schema=rms
+          PLATFORM_DATABASE_URL: postgresql://rms_platform:local_platform_password@localhost:5432/rms?schema=rms
+      - run: npm run test:security --workspace @rms/api -- --runInBand
+        env:
+          DATABASE_URL: postgresql://rms_app:local_app_password@localhost:5432/rms?schema=rms
+          PLATFORM_DATABASE_URL: postgresql://rms_platform:local_platform_password@localhost:5432/rms?schema=rms

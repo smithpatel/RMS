@@ -1,0 +1,77 @@
+.role-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.role-row-actions .icon-button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.role-copy .role-recruiters {
+  display: block;
+  color: #607887;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.job-recruiters-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 20px;
+}
+
+.job-recruiters-fieldset legend {
+  color: #506a7b;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.job-recruiters-fieldset > p {
+  color: #718695;
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+
+.job-recruiters-options {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.job-recruiter-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d9e3e9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #506a7b;
+  font-size: 12px;
+}
+
+.job-recruiter-option input {
+  accent-color: #398996;
+}
+
+.job-recruiter-option span,
+.job-recruiter-option strong,
+.job-recruiter-option small {
+  display: block;
+}
+
+.job-recruiter-option small {
+  color: #8396a3;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.job-recruiter-option.unavailable {
+  background: #fff8f4;
+  border-color: #edcfc3;
+}

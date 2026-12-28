@@ -1,0 +1,149 @@
+name: rms
+
+# =============================================================================
+# Local development stack
+# -----------------------------------------------------------------------------
+#   postgres  PostgreSQL 16 with the release scripts mounted at /release
+#   mailpit   local SMTP sink so the SES adapter has somewhere to deliver
+#   api       NestJS modular monolith
+#   web       React PWA served by nginx
+#
+#   docker compose -f Deployment/docker-compose.yml up -d postgres mailpit
+#   npm run db:release
+#   npm run db:release -- --data --dev-seed
+#
+# AWS integration in local mode
+#   AWS_ADAPTER_MODE=local makes the backend use in-process adapters:
+#     * S3   -> ./.localdev/s3   (presigned URLs become local upload endpoints)
+#     * SES  -> mailpit over SMTP
+#     * Cognito -> a local JWT issuer used ONLY when APP_ENV=local.
+#   The local Cognito adapter is compiled out of production builds; see
+#   Documentation/authentication.md ("Local development identity").
+#
+#   Set AWS_ADAPTER_MODE=aws plus real credentials to run against a development
+#   AWS account instead. No credentials are ever committed.
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-local_postgres}
+      POSTGRES_DB: postgres
+      # Local-only role passwords consumed by the initdb bootstrap script.
+      RMS_OWNER_PASSWORD: ${RMS_OWNER_PASSWORD:-local_owner_password}
+      RMS_APP_PASSWORD: ${RMS_APP_PASSWORD:-local_app_password}
+      RMS_PLATFORM_PASSWORD: ${RMS_PLATFORM_PASSWORD:-local_platform_password}
+      RMS_MIGRATOR_PASSWORD: ${RMS_MIGRATOR_PASSWORD:-local_migrator_password}
+    ports:
+      # Host port is configurable because 5432/5433 are commonly taken by a
+      # native PostgreSQL install or another project's container. The container
+      # port is always 5432.
+      - '${POSTGRES_HOST_PORT:-15432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../Release:/release:ro
+      - ../Infrastructure/docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    command:
+      - postgres
+      - -c
+      - log_statement=ddl
+      - -c
+      - log_min_duration_statement=500
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d rms || pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: rms-mailpit
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - '1025:1025'   # SMTP
+      - '8025:8025'   # Web UI - http://localhost:8025
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '-', 'http://localhost:8025/readyz']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ../Source/Backend/recruitment-api
+      dockerfile: Dockerfile
+      target: development
+    container_name: rms-api
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: development
+      APP_ENV: local
+      API_PORT: 3000
+      AWS_ADAPTER_MODE: local
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - '3000:3000'
+      - '9229:9229'   # node inspector
+    volumes:
+      - ../Source/Backend/recruitment-api:/app
+      - ../Source/Shared:/shared
+      - api_node_modules:/app/node_modules
+      - localdev_storage:/app/.localdev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'node', '-e', "require('http').get('http://localhost:3000/api/v1/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  web:
+    build:
+      context: ../Source/Frontend/recruitment-web
+      dockerfile: Dockerfile
+      target: development
+    container_name: rms-web
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:3000/api/v1
+      VITE_COGNITO_REGION: ap-southeast-2
+      VITE_COGNITO_USER_POOL_ID: ap-southeast-2_O3pr0gUdQ
+      VITE_COGNITO_CLIENT_ID: 1db8rl09np4do7dg9lottc162n
+      VITE_COGNITO_AUTHORITY: https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_O3pr0gUdQ
+      VITE_COGNITO_DOMAIN: https://rms-local.auth.ap-southeast-2.amazoncognito.com
+      VITE_COGNITO_REDIRECT_URI: http://localhost:5173/auth/callback
+      VITE_COGNITO_LOGOUT_URI: http://localhost:5173/auth/logout
+      VITE_COGNITO_SCOPE: openid
+      VITE_APP_NAME: Recruitment Platform
+      VITE_ENABLE_PWA: 'false'
+    ports:
+      - '5173:5173'
+    volumes:
+      - ../Source/Frontend/recruitment-web:/app
+      - ../Source/Shared:/shared
+      - web_node_modules:/app/node_modules
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  pgdata:
+  api_node_modules:
+  web_node_modules:
+  localdev_storage:

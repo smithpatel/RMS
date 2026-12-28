@@ -1,0 +1,8 @@
+**/.git
+**/test-results
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+node_modules/@rms/**
+node_modules

@@ -1,0 +1,43 @@
+FROM node:20-alpine3.20 AS dependencies
+COPY corporate-ca.crt /tmp/corporate-ca.crt
+RUN cat /tmp/corporate-ca.crt >> /etc/ssl/cert.pem \
+ && apk add --no-cache openssl dumb-init ca-certificates \
+ && cat /tmp/corporate-ca.crt >> /usr/local/share/ca-certificates/corporate-ca.crt \
+ && update-ca-certificates
+ENV NODE_EXTRA_CA_CERTS=/tmp/corporate-ca.crt
+
+WORKDIR /app
+COPY release-runtime/package.json release-runtime/package-lock.json ./
+RUN npm ci --include=dev --no-audit --no-fund
+COPY Source/Backend/recruitment-api/prisma ./prisma
+RUN ./node_modules/.bin/prisma generate --schema=prisma/schema.prisma \
+ && npm prune --omit=dev
+
+RUN mkdir -p /app/node_modules/@rms \
+ && ln -sfn /app/Source/Shared /app/node_modules/@rms/shared
+
+FROM dependencies AS production
+RUN apk add --no-cache openssl dumb-init ca-certificates \
+ && addgroup -g 1001 -S nodejs \
+ && adduser -S -u 1001 -G nodejs nodeapp
+
+WORKDIR /app
+ENV NODE_ENV=production \
+    NPM_CONFIG_UPDATE_NOTIFIER=false \
+    NODE_OPTIONS="--max-old-space-size=512"
+
+COPY --chown=nodeapp:nodejs Source/Backend/recruitment-api/dist ./dist
+COPY --chown=nodeapp:nodejs Source/Backend/recruitment-api/prisma ./prisma
+COPY --chown=nodeapp:nodejs Source/Backend/recruitment-api/package.json ./package.json
+COPY --chown=nodeapp:nodejs Source/Shared/package.json ./Source/Shared/package.json
+COPY --chown=nodeapp:nodejs Source/Shared/dist ./Source/Shared/dist
+
+USER nodeapp
+WORKDIR /app
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:3000/api/v1/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "dist/main.js"]

@@ -1,0 +1,40 @@
+.panel.question-set-sidebar {
+  padding: 0;
+  overflow: hidden;
+}
+
+.question-set-sidebar .question-set-sidebar-heading {
+  align-items: center;
+  padding: 18px 16px;
+  border-bottom: 1px solid #e1e9ee;
+}
+
+.question-set-sidebar-heading > .question-set-sidebar-title {
+  display: block;
+  min-width: 0;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  place-items: initial;
+}
+
+.question-set-sidebar-title strong {
+  color: #19324a;
+  font-size: 16px;
+}
+
+.question-set-sidebar-heading > .question-set-sidebar-count {
+  flex-shrink: 0;
+}
+
+.question-set-sidebar .question-set-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.question-set-workspace.library-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.question-set-workspace.library-collapsed .question-set-sidebar {
+  display: none;
+}

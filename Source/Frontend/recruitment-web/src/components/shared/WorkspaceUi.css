@@ -1,0 +1,267 @@
+.page-heading.screen-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-heading.screen-heading h1 {
+  line-height: 1.08;
+}
+
+.page-heading.screen-heading .lede {
+  line-height: 1.5;
+  margin-top: 7px;
+}
+
+.page-heading.screen-heading > .primary-button,
+.page-heading.screen-heading > .secondary-button {
+  min-height: 42px;
+  min-width: 112px;
+}
+
+.panel,
+.settings-panel,
+.access-summary,
+.form-panel,
+.users-panel,
+.question-list,
+.question-editor,
+.invitation-panel,
+.candidate-answer,
+.evaluation-form,
+.profile-form,
+.offer-panel {
+  border-radius: 12px;
+  border-color: #dce7ea;
+}
+
+.panel-heading,
+.table-summary,
+.calendar-heading,
+.evaluation-inbox-header,
+.question-set-sidebar-heading,
+.question-set-editor-heading {
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 16px 20px;
+}
+
+.primary-button,
+.secondary-button,
+.filter-button,
+.pagination-button,
+.text-button,
+.back-link {
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 0 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.icon-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  padding: 0;
+}
+
+.form-input,
+.search-box,
+.filter-select,
+.evaluation-filter-select {
+  min-height: 42px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.form-input {
+  height: 42px;
+  padding: 10px 12px;
+}
+
+textarea.form-input,
+.textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+}
+
+.field-label {
+  align-content: start;
+  margin-bottom: 14px;
+}
+
+.form-grid {
+  gap: 14px 16px;
+}
+
+.employee-information-fields {
+  display: grid;
+  gap: 18px;
+  margin: 10px 0 18px;
+}
+
+.employee-information-section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 0;
+  padding: 18px;
+}
+
+.employee-information-section legend {
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 0 8px;
+}
+
+.employee-information-wide {
+  grid-column: 1 / -1;
+}
+
+.form-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.form-row > .primary-button,
+.form-row > .secondary-button {
+  width: 100%;
+}
+
+.admin-layout,
+.settings-layout,
+.question-layout,
+.evaluation-layout,
+.candidate-layout,
+.candidate-results-layout,
+.report-grid,
+.question-set-workspace {
+  align-items: start;
+  gap: 18px;
+}
+
+.candidate-layout,
+.admin-layout,
+.settings-layout,
+.candidate-results-layout,
+.evaluation-layout,
+.question-set-workspace {
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
+}
+
+.table-panel,
+.users-panel,
+.form-panel,
+.question-set-sidebar,
+.question-set-editor,
+.evaluation-form,
+.side-summary {
+  min-width: 0;
+}
+
+.table-summary {
+  min-height: 64px;
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.search-box {
+  height: 42px;
+  margin-bottom: 14px;
+  padding-inline: 12px;
+}
+
+.search-box input {
+  height: 40px;
+}
+
+.candidate-layout .candidate-list,
+.user-management-screen .user-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.candidate-layout .candidate-row,
+.user-management-screen .user-grid .user-card {
+  min-height: 158px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.candidate-list-loading,
+.user-list-loading {
+  min-height: 120px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 16px 0 0;
+}
+
+.error-message {
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 1080px) {
+  .candidate-layout,
+  .admin-layout,
+  .settings-layout,
+  .candidate-results-layout,
+  .evaluation-layout,
+  .question-set-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.75fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .page-heading.screen-heading {
+    align-items: stretch;
+  }
+
+  .page-heading.screen-heading > .primary-button,
+  .page-heading.screen-heading > .secondary-button {
+    width: 100%;
+  }
+
+  .candidate-layout,
+  .admin-layout,
+  .settings-layout,
+  .candidate-results-layout,
+  .evaluation-layout,
+  .question-set-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-layout .candidate-list,
+  .user-management-screen .user-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid,
+  .role-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

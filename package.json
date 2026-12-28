@@ -1,0 +1,55 @@
+{
+  "name": "rms-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant Recruitment Management System (SaaS) - modular monolith monorepo",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.11.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "Source/Shared",
+    "Source/Backend/recruitment-api",
+    "Source/Frontend/recruitment-web"
+  ],
+  "scripts": {
+    "api": "npm run --workspace @rms/api",
+    "web": "npm run --workspace @rms/web",
+    "shared": "npm run --workspace @rms/shared",
+    "build": "npm run build --workspace @rms/shared && npm run build --workspace @rms/api && npm run build --workspace @rms/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "format": "prettier --write \"Source/**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"Source/**/*.{ts,tsx,json,md}\"",
+    "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test:unit --workspace @rms/api",
+    "test:integration": "npm run test:integration --workspace @rms/api",
+    "test:security": "npm run test:security --workspace @rms/api",
+    "test:e2e": "npm run test:e2e --workspace @rms/api",
+    "db:up": "docker compose -f Deployment/docker-compose.yml up -d --wait postgres",
+    "db:down": "docker compose -f Deployment/docker-compose.yml down",
+    "db:reset": "docker compose -f Deployment/docker-compose.yml down -v && npm run db:up",
+    "db:release": "node Infrastructure/scripts/run-release-scripts.mjs",
+    "db:verify": "node Infrastructure/scripts/run-release-scripts.mjs --only 012_schema_verification.sql",
+    "db:drift": "npm run db:drift --workspace @rms/api",
+    "prisma:generate": "npm run prisma:generate --workspace @rms/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @rms/api",
+    "seed": "npm run seed --workspace @rms/api",
+    "bootstrap:superadmin": "npm run bootstrap:superadmin --workspace @rms/api",
+    "dev": "docker compose -f Deployment/docker-compose.yml up --build",
+    "dev:api": "npm run start:dev --workspace @rms/api",
+    "dev:web": "npm run dev --workspace @rms/web"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "pg": "^8.13.1",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  }
+}

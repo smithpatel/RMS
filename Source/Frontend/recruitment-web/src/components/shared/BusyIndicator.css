@@ -1,0 +1,45 @@
+.busy-indicator {
+  align-items: center;
+  display: inline-flex;
+  gap: 7px;
+  vertical-align: middle;
+}
+
+.busy-indicator-icon {
+  animation: busy-indicator-spin 900ms linear infinite;
+  flex: 0 0 auto;
+}
+
+.candidate-list-loading {
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #e1e9ee;
+  color: #29465d;
+  display: flex;
+  justify-content: center;
+  min-height: 150px;
+}
+
+.candidate-list-loading .busy-indicator {
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.candidate-list-loading .busy-indicator-icon {
+  color: #398996;
+  height: 24px;
+  width: 24px;
+}
+
+@keyframes busy-indicator-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-indicator-icon {
+    animation: none;
+  }
+}

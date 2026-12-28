@@ -1,0 +1,20 @@
+.company-branding-panel{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;max-width:850px}.company-logo-preview{display:grid;place-items:center;min-height:180px;padding:18px;border:1px dashed #cbd9e1;border-radius:8px;background:#f8fafb;color:#8296a4;text-align:center}.company-logo-preview img{display:block;max-width:100%;max-height:150px;object-fit:contain}.company-logo-preview span{display:grid;justify-items:center;gap:8px;font-size:12px}.company-branding-details h2{margin:0;color:#19324a;font:600 19px 'Space Grotesk'}.company-branding-details>p{margin:8px 0 20px;color:#718695;font-size:12px;line-height:1.55}.company-logo-input{display:block;width:100%;max-width:420px;color:#506a7b;font:12px 'DM Sans'}.company-logo-selection{margin:8px 0;color:#506a7b;font-size:12px}.company-branding-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.company-branding-actions button{display:inline-flex;align-items:center;gap:7px}.company-branding-actions button:disabled{cursor:not-allowed;opacity:.65}.company-branding-message{font-size:12px;color:#718695}.company-branding-message.error{color:#a95f48}.company-branding-message.success{color:#347f68}@media(max-width:680px){.company-branding-panel{grid-template-columns:1fr}.company-logo-preview{min-height:140px}}
+
+.company-details-form {
+  border-top: 1px solid #e1e9ee;
+  border-bottom: 1px solid #e1e9ee;
+  margin: 18px 0;
+  padding: 18px 0;
+}
+
+.company-details-form .form-grid {
+  margin-bottom: 4px;
+}
+
+.company-details-loading {
+  align-items: center;
+  color: #718695;
+  display: flex;
+  min-height: 116px;
+  justify-content: center;
+}
