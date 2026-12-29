@@ -14,6 +14,11 @@
 4. Run schema verification.
 5. Deploy the API only after verification passes.
 
+For a fresh self-hosted PostgreSQL database, set `RELEASE_LEDGER_DATABASE_URL`
+to a privileged administrative connection for the release runner. The ledger
+is protected by forced RLS before its platform policy is installed. Restrict
+this credential to the release process; do not provide it to the API.
+
 ```powershell
 npm run db:release -- --runner psql
 npm run db:release -- --runner psql --data

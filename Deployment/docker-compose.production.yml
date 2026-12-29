@@ -23,5 +23,18 @@ services:
       retries: 20
       start_period: 30s
 
+  release:
+    profiles: ['release']
+    build:
+      context: ..
+      dockerfile: Deployment/Dockerfile.release
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://rms_migrator:${RMS_MIGRATOR_PASSWORD:?Set RMS_MIGRATOR_PASSWORD}@postgres:5432/rms
+      PLATFORM_DATABASE_URL: postgresql://rms_platform:${RMS_PLATFORM_PASSWORD:?Set RMS_PLATFORM_PASSWORD}@postgres:5432/rms
+      RELEASE_LEDGER_DATABASE_URL: postgresql://postgres:${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD}@postgres:5432/rms
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:

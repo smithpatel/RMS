@@ -1,0 +1,12 @@
+FROM node:20-alpine3.20
+
+RUN apk add --no-cache postgresql16-client
+WORKDIR /app
+
+COPY Deployment/release-runner/package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+COPY Infrastructure/scripts/run-release-scripts.mjs Infrastructure/scripts/
+COPY Release/ Release/
+
+ENTRYPOINT ["node", "Infrastructure/scripts/run-release-scripts.mjs", "--runner", "psql"]

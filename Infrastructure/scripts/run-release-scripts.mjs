@@ -120,6 +120,7 @@ const MIGRATION_URL =
 const PLATFORM_URL =
   process.env.PLATFORM_DATABASE_URL ??
   'postgresql://rms_platform:local_platform_password@localhost:5432/rms?schema=rms';
+const LEDGER_URL = process.env.RELEASE_LEDGER_DATABASE_URL ?? MIGRATION_URL;
 
 const COMPOSE_FILE = join(APP_ROOT, 'Deployment', 'docker-compose.yml');
 const POSTGRES_SERVICE = 'postgres';
@@ -175,7 +176,10 @@ function discover() {
 
       if (args.only && file !== args.only) continue;
 
-      if (file.startsWith('008_seed_development_data') && !args.devSeed) {
+      const developmentOnly =
+        args.release === 'Initial' &&
+        (file === '008_seed_development_data.sql' || file === '010_insert_acme_project_engineer_role.sql');
+      if (developmentOnly && !args.devSeed) {
         console.log(`  skip   ${file}  (requires --dev-seed)`);
         continue;
       }
@@ -211,7 +215,7 @@ function runScript(script) {
 
   if (runner === 'psql') {
     command = process.platform === 'win32' ? 'psql.exe' : 'psql';
-    commandArgs = [script.url.split('?')[0], ...psqlArgs, '-f', script.absolute];
+    commandArgs = [...psqlArgs, '-d', script.url.split('?')[0], '-f', script.absolute];
   } else {
     command = process.platform === 'win32' ? 'docker.exe' : 'docker';
     commandArgs = [
@@ -246,7 +250,7 @@ function runScript(script) {
 // Checksum ledger
 // -----------------------------------------------------------------------------
 async function withLedger(fn) {
-  const client = new pg.Client({ connectionString: MIGRATION_URL });
+  const client = new pg.Client({ connectionString: LEDGER_URL });
   await client.connect();
   try {
     return await fn(client);
@@ -311,6 +315,7 @@ async function main() {
 
   await withLedger(async (client) => {
     const history = await readHistory(client);
+    const pendingRecords = [];
 
     for (const script of planned) {
       const key = `${script.folder}/${script.file}`;
@@ -338,8 +343,21 @@ async function main() {
 
       console.log(`  run      ${key}  [${script.role}]`);
       const durationMs = runScript(script);
-      await recordApplied(client, script, durationMs);
+      pendingRecords.push({ script, durationMs });
+      const { rows } = await client.query(
+        `SELECT to_regclass('rms.release_script_history') IS NOT NULL AS present`
+      );
+      if (rows[0].present) {
+        for (const pending of pendingRecords) {
+          await recordApplied(client, pending.script, pending.durationMs);
+        }
+        pendingRecords.length = 0;
+      }
       console.log(`  done     ${key}  (${durationMs} ms)\n`);
+    }
+
+    if (pendingRecords.length > 0) {
+      throw new Error('Release ledger does not exist; applied scripts could not be recorded.');
     }
   });
 

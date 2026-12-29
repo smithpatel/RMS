@@ -1,0 +1,8 @@
+{
+  "name": "rms-release-runner",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
