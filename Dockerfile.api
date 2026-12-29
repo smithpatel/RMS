@@ -1,10 +1,5 @@
 FROM node:20-alpine3.20 AS dependencies
-COPY corporate-ca.crt /tmp/corporate-ca.crt
-RUN cat /tmp/corporate-ca.crt >> /etc/ssl/cert.pem \
- && apk add --no-cache openssl dumb-init ca-certificates \
- && cat /tmp/corporate-ca.crt >> /usr/local/share/ca-certificates/corporate-ca.crt \
- && update-ca-certificates
-ENV NODE_EXTRA_CA_CERTS=/tmp/corporate-ca.crt
+RUN apk add --no-cache openssl dumb-init ca-certificates
 
 WORKDIR /app
 COPY release-runtime/package.json release-runtime/package-lock.json ./
@@ -17,8 +12,7 @@ RUN mkdir -p /app/node_modules/@rms \
  && ln -sfn /app/Source/Shared /app/node_modules/@rms/shared
 
 FROM dependencies AS production
-RUN apk add --no-cache openssl dumb-init ca-certificates \
- && addgroup -g 1001 -S nodejs \
+RUN addgroup -g 1001 -S nodejs \
  && adduser -S -u 1001 -G nodejs nodeapp
 
 WORKDIR /app

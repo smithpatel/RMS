@@ -1,6 +1,35 @@
 name: rms-production
 
 services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      APP_ENV: prod
+      AWS_ADAPTER_MODE: aws
+      AWS_REGION: ${AWS_REGION:?Set AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS}
+      DATABASE_URL: postgresql://rms_app:${RMS_APP_PASSWORD:?Set RMS_APP_PASSWORD}@postgres:5432/rms?schema=rms&connection_limit=10&pool_timeout=10
+      PLATFORM_DATABASE_URL: postgresql://rms_platform:${RMS_PLATFORM_PASSWORD:?Set RMS_PLATFORM_PASSWORD}@postgres:5432/rms?schema=rms&connection_limit=4&pool_timeout=10
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:?Set COGNITO_USER_POOL_ID}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:?Set COGNITO_CLIENT_ID}
+      COGNITO_ISSUER: ${COGNITO_ISSUER:?Set COGNITO_ISSUER}
+      COGNITO_JWKS_URI: ${COGNITO_JWKS_URI:?Set COGNITO_JWKS_URI}
+      COGNITO_DOMAIN: ${COGNITO_DOMAIN:?Set COGNITO_DOMAIN}
+      S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:?Set S3_BUCKET_PRIVATE}
+      S3_BUCKET_PUBLIC_ASSETS: ${S3_BUCKET_PRIVATE:?Set S3_BUCKET_PRIVATE}
+      SES_FROM_ADDRESS: ${SES_FROM_ADDRESS:?Set SES_FROM_ADDRESS}
+      INTERVIEW_LINK_BASE_URL: ${INTERVIEW_LINK_BASE_URL:?Set INTERVIEW_LINK_BASE_URL}
+      PII_HASH_SECRET: ${PII_HASH_SECRET:?Set PII_HASH_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
