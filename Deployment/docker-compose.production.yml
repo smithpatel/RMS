@@ -1,0 +1,27 @@
+name: rms-production
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD}
+      POSTGRES_DB: postgres
+      RMS_OWNER_PASSWORD: ${RMS_OWNER_PASSWORD:?Set RMS_OWNER_PASSWORD}
+      RMS_APP_PASSWORD: ${RMS_APP_PASSWORD:?Set RMS_APP_PASSWORD}
+      RMS_PLATFORM_PASSWORD: ${RMS_PLATFORM_PASSWORD:?Set RMS_PLATFORM_PASSWORD}
+      RMS_MIGRATOR_PASSWORD: ${RMS_MIGRATOR_PASSWORD:?Set RMS_MIGRATOR_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../Release:/release:ro
+      - ../Infrastructure/docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d rms']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  pgdata:
