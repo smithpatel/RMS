@@ -18,6 +18,11 @@ export interface SendEmailInput {
   /** Correlates the provider message id back to rms.notifications. */
   notificationId: string;
   tags?: Record<string, string>;
+  attachments?: Array<{
+    filename: string;
+    contentType: string;
+    content: Buffer;
+  }>;
 }
 
 export interface SendEmailResult {

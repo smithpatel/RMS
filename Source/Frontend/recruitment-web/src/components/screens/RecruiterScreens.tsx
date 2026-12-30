@@ -1768,10 +1768,9 @@ function EmployeeInformationFields({
         <legend>Work details</legend>
         <div className="form-grid">
           <label className="field-label">
-            Employee ID <span aria-hidden="true">*</span>
+            Employee ID
             <input
               className="form-input"
-              required
               value={values.employeeId}
               maxLength={100}
               onChange={(event) =>
@@ -1837,10 +1836,9 @@ function EmployeeInformationFields({
         <legend>Bank details (for salary / reimbursement)</legend>
         <div className="form-grid">
           <label className="field-label">
-            Account holder name <span aria-hidden="true">*</span>
+            Account holder name
             <input
               className="form-input"
-              required
               value={values.bankAccountHolderName}
               maxLength={200}
               onChange={(event) =>
@@ -1849,10 +1847,9 @@ function EmployeeInformationFields({
             />
           </label>
           <label className="field-label">
-            Bank name <span aria-hidden="true">*</span>
+            Bank name
             <input
               className="form-input"
-              required
               value={values.bankName}
               maxLength={200}
               onChange={(event) => onTextChange("bankName", event.target.value)}
@@ -1883,10 +1880,9 @@ function EmployeeInformationFields({
             />
           </label>
           <label className="field-label">
-            IFSC code <span aria-hidden="true">*</span>
+            IFSC code
             <input
               className="form-input"
-              required
               value={values.bankIfscCode}
               maxLength={11}
               pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}"

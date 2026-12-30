@@ -125,15 +125,12 @@ VALUES
 -- Offers
 -- ---------------------------------------------------------------------------
 (NULL, 'OFFER_LETTER_NOTIFICATION', 'EMAIL', 'en-IN',
- 'Your offer from {{companyName}}',
+ '{{offerLetterSubject}}',
  E'Hello {{candidateFirstName}},\n\n'
- || E'We are delighted to make you an offer for the {{designation}} role at {{companyName}}.\n\n'
- || E'Your offer letter is available through the secure link below. You will be asked to verify your identity before it opens.\n\n'
- || E'{{offerPortalUrl}}\n\n'
+ || E'{{offerLetterBody}}\n\n'
  || E'Please respond by {{offerValidUntil}}.\n\n'
- || E'If you have any questions, contact {{hrContactEmail}}.\n\n'
  || E'{{companyName}}',
- 'The offer PDF is delivered through a short-lived presigned link behind identity verification. Compensation figures never appear in the e-mail body.'),
+ 'The tenant-configurable offer letter is rendered and sent to the candidate.'),
 
 (NULL, 'OFFER_STATUS_CHANGED', 'EMAIL', 'en-IN',
  'Offer {{offerReference}} is now {{statusLabel}}',

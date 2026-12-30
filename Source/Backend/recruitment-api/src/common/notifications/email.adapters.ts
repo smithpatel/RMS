@@ -1,4 +1,4 @@
-import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+import { SESClient, SendRawEmailCommand } from '@aws-sdk/client-ses';
 import { Injectable, Logger } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
 
@@ -21,23 +21,56 @@ export class SesEmailAdapter extends EmailPort {
     const { email } = this.config;
     this.assertDeliverable(input.to, email.sandboxAllowlist, !this.config.isProduction);
 
+    const boundary = `----rms-${input.notificationId}`;
+    const htmlBoundary = `----rms-html-${input.notificationId}`;
+    const replyTo = input.replyTo ?? email.replyTo;
+    const mimeHeaders = [
+      `From: ${email.fromName} <${email.fromAddress}>`,
+      `To: ${input.toName ? `${input.toName} <${input.to}>` : input.to}`,
+      ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
+      `Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`,
+      'MIME-Version: 1.0',
+      `X-RMS-Notification-Id: ${input.notificationId}`,
+      `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    ];
+    const parts: string[] = [
+      `--${boundary}`,
+      `Content-Type: multipart/alternative; boundary="${htmlBoundary}"`,
+      '',
+      `--${htmlBoundary}`,
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      input.textBody,
+      ...(input.htmlBody
+        ? [
+            `--${htmlBoundary}`,
+            'Content-Type: text/html; charset=UTF-8',
+            'Content-Transfer-Encoding: 8bit',
+            '',
+            input.htmlBody,
+          ]
+        : []),
+      `--${htmlBoundary}--`,
+    ];
+    for (const attachment of input.attachments ?? []) {
+      parts.push(
+        `--${boundary}`,
+        `Content-Type: ${attachment.contentType}; name="${attachment.filename}"`,
+        'Content-Transfer-Encoding: base64',
+        `Content-Disposition: attachment; filename="${attachment.filename}"`,
+        '',
+        attachment.content.toString('base64')
+      );
+    }
+    parts.push(`--${boundary}--`);
+    const rawMessage = Buffer.from(`${mimeHeaders.join('\r\n')}\r\n\r\n${parts.join('\r\n')}`);
     const response = await this.client.send(
-      new SendEmailCommand({
+      new SendRawEmailCommand({
         Source: `${email.fromName} <${email.fromAddress}>`,
-        Destination: { ToAddresses: [input.to] },
-        ReplyToAddresses: input.replyTo ? [input.replyTo] : email.replyTo ? [email.replyTo] : undefined,
-        Message: {
-          Subject: { Data: input.subject, Charset: 'UTF-8' },
-          Body: {
-            Text: { Data: input.textBody, Charset: 'UTF-8' },
-            ...(input.htmlBody ? { Html: { Data: input.htmlBody, Charset: 'UTF-8' } } : {}),
-          },
-        },
+        Destinations: [input.to],
+        RawMessage: { Data: rawMessage },
         ...(email.configurationSet ? { ConfigurationSetName: email.configurationSet } : {}),
-        Tags: [
-          { Name: 'notificationId', Value: input.notificationId },
-          ...Object.entries(input.tags ?? {}).map(([Name, Value]) => ({ Name, Value })),
-        ],
       })
     );
 
@@ -81,6 +114,11 @@ export class SmtpEmailAdapter extends EmailPort {
       text: input.textBody,
       html: input.htmlBody,
       headers: { 'X-RMS-Notification-Id': input.notificationId },
+      attachments: input.attachments?.map((attachment) => ({
+        filename: attachment.filename,
+        content: attachment.content,
+        contentType: attachment.contentType,
+      })),
     });
 
     return { providerMessageId: info.messageId, acceptedAt: new Date() };

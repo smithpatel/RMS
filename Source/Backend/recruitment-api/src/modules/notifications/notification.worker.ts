@@ -111,6 +111,17 @@ export class NotificationWorker implements OnModuleDestroy {
         htmlBody: rendered.htmlBody ?? undefined,
         notificationId: notification.id,
         tags: { templateCode: notification.template_code },
+        attachments:
+          typeof notification.template_data.offerLetterPdfBase64 === 'string'
+            ? [{
+                filename:
+                  typeof notification.template_data.offerLetterFileName === 'string'
+                    ? notification.template_data.offerLetterFileName
+                    : 'offer-letter.pdf',
+                contentType: 'application/pdf',
+                content: Buffer.from(notification.template_data.offerLetterPdfBase64, 'base64'),
+              }]
+            : undefined,
       });
 
       await this.platform.client.$executeRaw`

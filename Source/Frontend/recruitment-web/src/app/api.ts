@@ -136,6 +136,18 @@ export type OfferDetail = OfferListItem & {
   responseNote: string | null;
 };
 
+export type OfferLetterTemplate = {
+  id: string;
+  template_code: string;
+  name: string;
+  description: string | null;
+  subject_template: string;
+  body_template: string;
+  is_default: boolean;
+  is_active: boolean;
+  version: number;
+};
+
 export type CandidateInterviewData = {
   session: {
     interviewId: string;
@@ -575,7 +587,14 @@ export async function fetchCandidateReview(
     );
   const payload = (await response.json()) as
     CandidateReviewApplication | CandidateReviewApplication[];
-  return Array.isArray(payload) ? payload : [payload];
+  const applications = Array.isArray(payload) ? payload : [payload];
+  return applications.map((application) => ({
+    ...application,
+    currentStage:
+      application.currentStage === "FINAL_REVIEW"
+        ? "HR_REVIEW"
+        : application.currentStage,
+  }));
 }
 
 export async function applyCandidateToJob(
@@ -1212,6 +1231,7 @@ export async function createOffer(input: {
   proposedJoiningDate?: string;
   offerValidUntil?: string;
   probationMonths?: number;
+  offerLetterTemplateId?: string;
 }): Promise<OfferDetail> {
   const response = await fetch(`${getApiBaseUrl()}/offers`, {
     method: "POST",
@@ -1254,6 +1274,51 @@ export async function changeOfferStatus(
       `Unable to update offer (${response.status}).`,
     );
   return (await response.json()) as OfferDetail;
+}
+
+export async function fetchOfferLetterTemplates(): Promise<OfferLetterTemplate[]> {
+  const response = await fetch(`${getApiBaseUrl()}/offers/templates`, {
+    headers: {
+      Accept: "application/json",
+      ...(localStorage.getItem("accessToken")
+        ? { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
+        : {}),
+    },
+  });
+  if (!response.ok)
+    throw await readApiError(response, "Unable to load offer templates.");
+  return (await response.json()) as OfferLetterTemplate[];
+}
+
+export async function saveOfferLetterTemplate(
+  input: {
+    templateCode: string;
+    name: string;
+    description?: string;
+    subjectTemplate: string;
+    bodyTemplate: string;
+    isDefault: boolean;
+    isActive: boolean;
+  },
+  templateId?: string,
+): Promise<OfferLetterTemplate> {
+  const response = await fetch(
+    `${getApiBaseUrl()}/offers/templates${templateId ? `/${templateId}` : ""}`,
+    {
+      method: templateId ? "PATCH" : "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(localStorage.getItem("accessToken")
+          ? { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
+          : {}),
+      },
+      body: JSON.stringify(input),
+    },
+  );
+  if (!response.ok)
+    throw await readApiError(response, "Unable to save offer template.");
+  return (await response.json()) as OfferLetterTemplate;
 }
 
 export async function openCandidateInterview(
@@ -1385,6 +1450,8 @@ export async function updateCandidateReview(
     version: number;
   },
 ): Promise<void> {
+  const currentStage =
+    input.currentStage === "FINAL_REVIEW" ? "HR_REVIEW" : input.currentStage;
   const response = await fetch(
     `${getApiBaseUrl().replace(/\/api\/v1$/, "")}/api/v1/applications/${applicationId}`,
     {
@@ -1396,7 +1463,7 @@ export async function updateCandidateReview(
           ? { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
           : {}),
       },
-      body: JSON.stringify(input),
+      body: JSON.stringify({ ...input, currentStage }),
     },
   );
   if (!response.ok)

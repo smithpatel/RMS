@@ -109,26 +109,60 @@ textarea.form-input,
 
 .employee-information-fields {
   display: grid;
-  gap: 18px;
-  margin: 10px 0 18px;
+  gap: 10px;
+  margin: 6px 0 12px;
 }
 
 .employee-information-section {
   border: 1px solid var(--border);
   border-radius: 12px;
   margin: 0;
-  padding: 18px;
+  padding: 12px;
 }
 
 .employee-information-section legend {
   color: var(--ink);
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  padding: 0 8px;
+  padding: 0 6px;
+}
+
+.employee-information-section .form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.employee-information-section .field-label {
+  margin-bottom: 0;
+}
+
+.employee-information-section .muted-text {
+  margin: 0 0 8px;
+}
+
+.employee-information-section .role-check {
+  margin-top: 8px;
+  padding: 8px 10px;
 }
 
 .employee-information-wide {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .employee-information-section .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .employee-information-section .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-information-wide {
+    grid-column: auto;
+  }
 }
 
 .form-row {
